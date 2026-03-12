@@ -36,7 +36,7 @@ export default function LoginView() {
 
         setTimeout(async () => {
             if (isLogin) {
-                const res = await login(formData.email, formData.username);
+                const res = await login(formData.email, formData.password);
                 if (res.success) {
                     setSnackbar({ open: true, message: 'Login successful!', severity: 'success' });
                     router.push('/datadock');

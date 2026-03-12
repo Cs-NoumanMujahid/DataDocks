@@ -1,22 +1,23 @@
-let customers = [
-    { id: 1, userId: 1, name: 'John Doe', phone: '1234567890', status: 'active' },
-    { id: 2, userId: 2, name: 'Jane Doe', phone: '0987654321', status: 'inactive' },
-];
-
-export const fetchCustomers = () => Promise.resolve(customers);
-
-export const addCustomerAPI = (customer) => {
-    const newCustomer = { ...customer, id: customers.length + 1 };
-    customers = [...customers, newCustomer];
-    return Promise.resolve(newCustomer);
+export const fetchCustomers = async () => {
+    const res = await fetch('/api/customers');
+    return res.json();
 };
 
-export const updateCustomerAPI = (id, updated) => {
-    customers = customers.map(c => c.id === id ? { ...c, ...updated } : c);
+export const addCustomerAPI = async (customer) => {
+    const res = await fetch('/api/customers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(customer)
+    });
+    return res.json();
+};
+
+export const updateCustomerAPI = async (id, updated) => {
+    console.warn('updateCustomerAPI persistent implementation pending');
     return Promise.resolve(updated);
 };
 
-export const deleteCustomerAPI = (id) => {
-    customers = customers.filter(c => c.id !== id);
+export const deleteCustomerAPI = async (id) => {
+    console.warn('deleteCustomerAPI persistent implementation pending');
     return Promise.resolve(id);
 };

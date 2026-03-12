@@ -1,0 +1,4 @@
+[
+    { "id": 1, "userId": 1, "name": "John Doe", "phone": "1234567890", "status": "active" },
+    { "id": 2, "userId": 2, "name": "Jane Doe", "phone": "0987654321", "status": "inactive" }
+]

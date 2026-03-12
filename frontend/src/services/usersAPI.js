@@ -1,22 +1,25 @@
-let users = [
-    { id: 1, username: 'Nouman Mujahid', email: 'noumannorm648@gmail.com', password: '123456' },
-    { id: 2, username: 'Adil Shakeel', email: 'adilshakeel123@gmail.com', password: '4641010' },
-];
-
-export const fetchUsers = () => Promise.resolve(users);
-
-export const addUserAPI = (user) => {
-    const newUser = { ...user, id: users.length + 1 };
-    users = [...users, newUser];
-    return Promise.resolve(newUser);
+export const fetchUsers = async () => {
+    const res = await fetch('/api/users');
+    return res.json();
 };
 
-export const updateUserAPI = (id, updated) => {
-    users = users.map(u => u.id === id ? { ...u, ...updated } : u);
+export const addUserAPI = async (user) => {
+    const res = await fetch('/api/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(user)
+    });
+    return res.json();
+};
+
+export const updateUserAPI = async (id, updated) => {
+    // Current route doesn't support PATCH, but keeping the signature
+    console.warn('updateUserAPI persistent implementation pending');
     return Promise.resolve(updated);
 };
 
-export const deleteUserAPI = (id) => {
-    users = users.filter(u => u.id !== id);
+export const deleteUserAPI = async (id) => {
+    // Current route doesn't support DELETE, but keeping the signature
+    console.warn('deleteUserAPI persistent implementation pending');
     return Promise.resolve(id);
 };
