@@ -10,22 +10,20 @@ export const getUsers = createAsyncThunk('users/getUsers', async () => {
 
 const usersSlice = createSlice({
     name: 'users',
-    initialState: { list: [], status: 'idle' },
-    reducers: {},
+    initialState: { list: [], status: 'idle', isStale: true },
+    reducers: {
+        markListStale: (state) => {
+            state.isStale = true;
+        },
+    },
     extraReducers: (builder) => {
         builder.addCase(getUsers.fulfilled, (state, action) => {
-            const newList = action.payload;
-
-
-            const currentIds = state.list.map(u => u.id).sort().join(',');
-            const newIds = newList.map(u => u.id).sort().join(',');
-
-            if (state.list.length === 0 || currentIds !== newIds) {
-                state.list = newList;
-                state.status = 'success';
-            }
+            state.list = action.payload;
+            state.status = 'success';
+            state.isStale = false;
         });
     },
 });
 
+export const { markListStale } = usersSlice.actions;
 export default usersSlice.reducer;

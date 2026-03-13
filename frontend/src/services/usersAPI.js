@@ -1,5 +1,5 @@
 export const fetchUsers = async () => {
-    const res = await fetch('/api/users');
+    const res = await fetch('/api/users', { cache: 'no-store' });
     return res.json();
 };
 
@@ -13,13 +13,23 @@ export const addUserAPI = async (user) => {
 };
 
 export const updateUserAPI = async (id, updated) => {
-    // Current route doesn't support PATCH, but keeping the signature
-    console.warn('updateUserAPI persistent implementation pending');
-    return Promise.resolve(updated);
+    const res = await fetch(`/api/users/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updated),
+        cache: 'no-store'
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Failed to update user');
+    return data;
 };
 
 export const deleteUserAPI = async (id) => {
-    // Current route doesn't support DELETE, but keeping the signature
-    console.warn('deleteUserAPI persistent implementation pending');
-    return Promise.resolve(id);
+    const res = await fetch(`/api/users/${id}`, {
+        method: 'DELETE',
+        cache: 'no-store'
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Failed to delete user');
+    return data;
 };

@@ -1,4 +1,39 @@
 [
-    { "id": 1, "userId": 1, "name": "John Doe", "phone": "1234567890", "status": "active" },
-    { "id": 2, "userId": 2, "name": "Jane Doe", "phone": "0987654321", "status": "inactive" }
+  {
+    "id": 2,
+    "userId": 2,
+    "name": "Daemon Targaryen",
+    "phone": "0987654321",
+    "status": "active"
+  },
+  {
+    "name": "Rhaneyra Targaryen",
+    "phone": "03274542140",
+    "status": "active",
+    "id": 3
+  },
+  {
+    "name": "Daneyrys Targaryen",
+    "phone": "4641010",
+    "status": "active",
+    "id": 4
+  },
+  {
+    "name": "Viserys Targaryen",
+    "phone": "423542",
+    "status": "active",
+    "id": 5
+  },
+  {
+    "name": "Aerys Targaryen",
+    "phone": "5435345",
+    "status": "active",
+    "id": 6
+  },
+  {
+    "name": "Maekar Targaryen",
+    "phone": "35435435",
+    "status": "active",
+    "id": 7
+  }
 ]

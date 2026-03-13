@@ -9,7 +9,9 @@ import {
     ListItemText,
     Collapse,
     ListSubheader,
+    Snackbar,
     Avatar,
+    Alert,
     Typography,
     Divider
 } from '@mui/material';
@@ -18,18 +20,70 @@ import DashboardIcon from '@mui/icons-material/Dashboard';
 import PersonIcon from '@mui/icons-material/Person';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
-import CreateIcon from '@mui/icons-material/Create';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import EventNoteIcon from '@mui/icons-material/EventNote';
-import ArticleIcon from '@mui/icons-material/Article';
+
 import LogoutIcon from '@mui/icons-material/Logout';
-import ReceiptIcon from '@mui/icons-material/Receipt';
+import AddIcon from '@mui/icons-material/Add';
+import SettingsIcon from '@mui/icons-material/Settings';
+import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "next/navigation";
+import { useCustomer } from "@/context/CustomerContext";
+import { useUser } from "@/context/UserContext";
+import AddCustomerDialog from '../Dialogs/AddCustomerDialog';
+import EditCustomerDialog from '../Dialogs/EditCustomerDialog';
+import DeleteCustomerDialog from '../Dialogs/DeleteConfirmationDialog';
+import EditUserDialog from '../Dialogs/EditUserDialog';
+import DeleteUserDialog from '../Dialogs/DeleteUserDialog';
 
 export default function Sidebar() {
+    const router = useRouter();
     const [openUsers, setOpenUsers] = React.useState(false);
     const [openCustomers, setOpenCustomers] = React.useState(false);
+    const [openAddCustomerDialog, setOpenAddCustomerDialog] = React.useState(false);
+    const [openEditCustomerDialog, setOpenEditCustomerDialog] = React.useState(false);
+    const [openDeleteCustomerDialog, setOpenDeleteCustomerDialog] = React.useState(false);
+    const [openEditUserDialog, setOpenEditUserDialog] = React.useState(false);
+    const [openDeleteUserDialog, setOpenDeleteUserDialog] = React.useState(false);
+    const [snackbar, setSnackbar] = React.useState({ open: false, message: '' });
+
+    const { logout } = useAuth();
+    const { selectedCustomer, activeEntityType, setActiveEntityType } = useCustomer();
+    const { selectedUser } = useUser();
+
+    const handleLogout = () => {
+        logout();
+        router.push("/");
+    };
+
+    const handleActionClick = (targetEntity, type) => {
+        const selection = targetEntity === 'customer' ? selectedCustomer : selectedUser;
+        
+        // Logic fix: Ensure we are only acting on the active entity type
+        if (targetEntity !== activeEntityType) {
+            setSnackbar({ open: true, message: `Please switch to ${targetEntity}s to perform this action.` });
+            return;
+        }
+
+        if (!selection) {
+            setSnackbar({ open: true, message: `Please select a ${targetEntity} to ${type}.` });
+            return;
+        }
+
+        if (targetEntity === 'customer') {
+            if (type === 'edit') setOpenEditCustomerDialog(true);
+            if (type === 'delete') setOpenDeleteCustomerDialog(true);
+        } else {
+            if (type === 'edit') setOpenEditUserDialog(true);
+            if (type === 'delete') setOpenDeleteUserDialog(true);
+        }
+    };
+
+    const handleViewSwitch = (entity) => {
+        setActiveEntityType(entity);
+    };
 
     return (
         <Box
@@ -48,7 +102,7 @@ export default function Sidebar() {
             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 2 }}>
                 <Avatar
                     alt="Jessica M."
-                    src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80"
+                    src="/logo.webp"
                     sx={{ width: 80, height: 80, mb: 1.5, border: '4px solid #fff', boxShadow: '0 4px 10px rgba(0,0,0,0.1)' }}
                 />
                 <Typography variant="subtitle1" fontWeight="bold">DataDocks</Typography>
@@ -72,7 +126,10 @@ export default function Sidebar() {
                     <ListItemText primary="Mark your Edits" primaryTypographyProps={{ fontSize: '0.9rem', fontWeight: 600 }} />
                 </ListItemButton>
 
-                <ListItemButton sx={{ borderRadius: '12px', mb: 1 }}>
+                <ListItemButton 
+                    sx={{ borderRadius: '12px', mb: 1 }}
+                    onClick={() => handleViewSwitch('customer')}
+                >
                     <ListItemIcon sx={{ minWidth: 40 }}>
                         <DashboardIcon fontSize="small" />
                     </ListItemIcon>
@@ -88,8 +145,35 @@ export default function Sidebar() {
                 </ListItemButton>
                 <Collapse in={openCustomers} timeout="auto" unmountOnExit>
                     <List component="div" disablePadding>
-                        <ListItemButton sx={{ pl: 6, borderRadius: '12px' }}>
-                            <ListItemText primary="Manage" primaryTypographyProps={{ fontSize: '0.85rem' }} />
+                        <ListItemButton 
+                            sx={{ pl: 6, borderRadius: '12px' }}
+                            onClick={() => handleViewSwitch('customer')}
+                        >
+                            <ListItemIcon sx={{ minWidth: 40 }}>
+                                <VisibilityIcon fontSize="small" />
+                            </ListItemIcon>
+                            <ListItemText primary="View Customers" primaryTypographyProps={{ fontSize: '0.85rem' }} />
+                        </ListItemButton>
+                        <ListItemButton
+                            sx={{ pl: 6, borderRadius: '12px' }}
+                            onClick={() => setOpenAddCustomerDialog(true)}
+                        >
+                            <ListItemIcon sx={{ minWidth: 40 }}>
+                                <AddIcon fontSize="small" />
+                            </ListItemIcon>
+                            <ListItemText primary="Add Customer" primaryTypographyProps={{ fontSize: '0.85rem' }} />
+                        </ListItemButton>
+                        <ListItemButton sx={{ pl: 6, borderRadius: '12px' }} onClick={() => handleActionClick('customer', 'edit')}>
+                            <ListItemIcon sx={{ minWidth: 40 }}>
+                                <EditIcon fontSize="small" />
+                            </ListItemIcon>
+                            <ListItemText primary="Edit Customer" primaryTypographyProps={{ fontSize: '0.85rem' }} />
+                        </ListItemButton>
+                        <ListItemButton sx={{ pl: 6, borderRadius: '12px' }} onClick={() => handleActionClick('customer', 'delete')}>
+                            <ListItemIcon sx={{ minWidth: 40 }}>
+                                <DeleteIcon fontSize="small" />
+                            </ListItemIcon>
+                            <ListItemText primary="Delete Customer" primaryTypographyProps={{ fontSize: '0.85rem' }} />
                         </ListItemButton>
                     </List>
                 </Collapse>
@@ -103,26 +187,77 @@ export default function Sidebar() {
                 </ListItemButton>
                 <Collapse in={openUsers} timeout="auto" unmountOnExit>
                     <List component="div" disablePadding>
-                        <ListItemButton sx={{ pl: 6, borderRadius: '12px' }}>
-                            <ListItemText primary="Management" primaryTypographyProps={{ fontSize: '0.85rem' }} />
+                        <ListItemButton 
+                            sx={{ pl: 6, borderRadius: '12px' }}
+                            onClick={() => handleViewSwitch('user')}
+                        >
+                            <ListItemIcon sx={{ minWidth: 40 }}>
+                                <VisibilityIcon fontSize="small" />
+                            </ListItemIcon>
+                            <ListItemText primary="View Users" primaryTypographyProps={{ fontSize: '0.85rem' }} />
+                        </ListItemButton>
+                        <ListItemButton sx={{ pl: 6, borderRadius: '12px' }} onClick={() => handleActionClick('user', 'edit')}>
+                            <ListItemIcon sx={{ minWidth: 40 }}>
+                                <EditIcon fontSize="small" />
+                            </ListItemIcon>
+                            <ListItemText primary="Edit User" primaryTypographyProps={{ fontSize: '0.85rem' }} />
+                        </ListItemButton>
+                        <ListItemButton sx={{ pl: 6, borderRadius: '12px' }} onClick={() => handleActionClick('user', 'delete')}>
+                            <ListItemIcon sx={{ minWidth: 40 }}>
+                                <DeleteIcon fontSize="small" />
+                            </ListItemIcon>
+                            <ListItemText primary="Delete User" primaryTypographyProps={{ fontSize: '0.85rem' }} />
                         </ListItemButton>
                     </List>
                 </Collapse>
 
                 <ListItemButton sx={{ borderRadius: '12px', mb: 1 }}>
                     <ListItemIcon sx={{ minWidth: 40 }}>
-                        <ReceiptIcon fontSize="small" />
+                        <SettingsIcon fontSize="small" />
                     </ListItemIcon>
-                    <ListItemText primary="Invoice" primaryTypographyProps={{ fontSize: '0.9rem' }} />
+                    <ListItemText primary="Settings" primaryTypographyProps={{ fontSize: '0.9rem' }} />
                 </ListItemButton>
 
                 <ListItemButton sx={{ borderRadius: '12px', mt: 4 }}>
                     <ListItemIcon sx={{ minWidth: 40 }}>
                         <LogoutIcon fontSize="small" />
                     </ListItemIcon>
-                    <ListItemText primary="Sign Out" primaryTypographyProps={{ fontSize: '0.9rem' }} />
+                    <ListItemText primary="Sign Out" primaryTypographyProps={{ fontSize: '0.9rem' }} onClick={handleLogout} />
                 </ListItemButton>
             </List>
+
+            <AddCustomerDialog
+                open={openAddCustomerDialog}
+                onClose={() => setOpenAddCustomerDialog(false)}
+            />
+            <EditCustomerDialog
+                open={openEditCustomerDialog}
+                onClose={() => setOpenEditCustomerDialog(false)}
+            />
+            <DeleteCustomerDialog
+                open={openDeleteCustomerDialog}
+                onClose={() => setOpenDeleteCustomerDialog(false)}
+            />
+
+            <EditUserDialog
+                open={openEditUserDialog}
+                onClose={() => setOpenEditUserDialog(false)}
+            />
+            <DeleteUserDialog
+                open={openDeleteUserDialog}
+                onClose={() => setOpenDeleteUserDialog(false)}
+            />
+
+            <Snackbar
+                open={snackbar.open}
+                autoHideDuration={4000}
+                onClose={() => setSnackbar({ ...snackbar, open: false })}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+            >
+                <Alert severity="warning" variant="filled" sx={{ borderRadius: '12px' }}>
+                    {snackbar.message}
+                </Alert>
+            </Snackbar>
         </Box>
     );
 }

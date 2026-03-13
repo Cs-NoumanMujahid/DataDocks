@@ -1,31 +1,57 @@
 'use client';
 import { createContext, useContext } from 'react';
 import { useDispatch } from 'react-redux';
-import { getUsers } from '@/store/slices/usersSlice';
+import { markListStale } from '@/store/slices/usersSlice';
 import { addUserAPI, updateUserAPI, deleteUserAPI } from '@/services/usersAPI';
+import { useState } from 'react';
 
 const UserContext = createContext();
 
 export const UserProvider = ({ children }) => {
     const dispatch = useDispatch();
+    const [selectedUser, setSelectedUser] = useState(null);
 
     const addUser = async (user) => {
-        await addUserAPI(user);
-        dispatch(getUsers());
+        try {
+            const res = await addUserAPI(user);
+            dispatch(markListStale());
+            return { success: true, data: res };
+        } catch (error) {
+            console.error('Add user failed:', error);
+            return { success: false, message: error.message || 'Failed to add user' };
+        }
     };
 
     const updateUser = async (id, updatedData) => {
-        await updateUserAPI(id, updatedData);
-        dispatch(getUsers());
+        try {
+            const res = await updateUserAPI(id, updatedData);
+            dispatch(markListStale());
+            return { success: true, data: res };
+        } catch (error) {
+            console.error('Update user failed:', error);
+            return { success: false, message: error.message || 'Failed to update user' };
+        }
     };
 
     const deleteUser = async (id) => {
-        await deleteUserAPI(id);
-        dispatch(getUsers());
+        try {
+            await deleteUserAPI(id);
+            dispatch(markListStale());
+            return { success: true };
+        } catch (error) {
+            console.error('Delete user failed:', error);
+            return { success: false, message: error.message || 'Failed to delete user' };
+        }
     };
 
     return (
-        <UserContext.Provider value={{ addUser, updateUser, deleteUser }}>
+        <UserContext.Provider value={{
+            addUser,
+            updateUser,
+            deleteUser,
+            selectedUser,
+            setSelectedUser
+        }}>
             {children}
         </UserContext.Provider>
     );
