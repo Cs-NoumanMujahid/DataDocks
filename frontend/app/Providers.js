@@ -1,7 +1,8 @@
 'use client';
 
 import { Provider } from 'react-redux';
-import store from '@/store/store';
+import { PersistGate } from 'redux-persist/integration/react';
+import store, { persistor } from '@/store/store';
 import { UserProvider } from '@/context/UserContext';
 import { CustomerProvider } from '@/context/CustomerContext';
 import { AuthProvider } from '@/context/AuthContext';
@@ -9,13 +10,15 @@ import { AuthProvider } from '@/context/AuthContext';
 export function Providers({ children }) {
     return (
         <Provider store={store}>
-            <AuthProvider>
-                <UserProvider>
-                    <CustomerProvider>
-                        {children}
-                    </CustomerProvider>
-                </UserProvider>
-            </AuthProvider>
+            <PersistGate loading={null} persistor={persistor}>
+                <AuthProvider>
+                    <UserProvider>
+                        <CustomerProvider>
+                            {children}
+                        </CustomerProvider>
+                    </UserProvider>
+                </AuthProvider>
+            </PersistGate>
         </Provider>
     );
 }

@@ -27,7 +27,7 @@ export default function DataTable({ data, columns, entityType = 'customer' }) {
 
     const handleRowClick = (item) => {
         setActiveEntityType(entityType);
-        
+
         if (selection?.id === item.id) {
             setSelection(null);
         } else {
@@ -40,19 +40,19 @@ export default function DataTable({ data, columns, entityType = 'customer' }) {
             component={Paper}
             sx={{
                 width: '100%',
-                maxHeight: 'calc(100vh - 250px)',
+                flex: 1,
+                minHeight: 0,
                 borderRadius: '16px',
                 boxShadow: 'none',
                 bgcolor: 'transparent',
                 overflow: 'auto',
+                // Hide scrollbar for Chrome, Safari and Opera
                 '&::-webkit-scrollbar': {
-                    width: '6px',
-                    height: '6px'
+                    display: 'none'
                 },
-                '&::-webkit-scrollbar-thumb': {
-                    bgcolor: '#e0e0e0',
-                    borderRadius: '10px'
-                }
+                // Hide scrollbar for IE, Edge and Firefox
+                msOverflowStyle: 'none',
+                scrollbarWidth: 'none'
             }}
         >
             <Table stickyHeader aria-label="data table">

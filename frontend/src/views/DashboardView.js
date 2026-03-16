@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Box, Typography } from '@mui/material';
+import { Box, Typography, TextField, InputAdornment, IconButton, Tooltip } from '@mui/material';
+import { Search, FilterList, Sort } from '@mui/icons-material';
 import Header from '@/components/Header/Header';
 import SubHeader from '@/components/SubHeader/SubHeader';
 import Sidebar from '@/components/Sidebar/Sidebar';
@@ -16,7 +17,7 @@ export default function DashboardView() {
     const dispatch = useDispatch();
     const { list: customerList, isStale: customerStale } = useSelector((state) => state.customers);
     const { list: userList, isStale: userStale } = useSelector((state) => state.users);
-    
+
     const { setSelectedCustomer, activeEntityType } = useCustomer();
     const { setSelectedUser } = useUser();
 
@@ -72,18 +73,19 @@ export default function DashboardView() {
                     overflow: 'hidden',
                     display: 'flex',
                     flexDirection: 'column',
-                    boxShadow: '0 20px 50px rgba(0,0,0,0.15)'
+                    boxShadow: '0 20px 50px rgba(0,0,0,0.15)',
+                    overflow: 'auto'
                 }}
             >
                 <Header />
 
                 <SubHeader />
 
-                <Box sx={{ flexGrow: 1, p: 4, display: 'flex', bgcolor: '#fff' }}>
+                <Box sx={{ flexGrow: 1, p: 4, display: 'flex', bgcolor: '#fff', minHeight: 0 }}>
                     <Sidebar />
 
                     <Box sx={{
-                        flexGrow: 1,
+                        flex: 1,
                         ml: 4,
                         bgcolor: '#fbfbfd',
                         borderRadius: '20px',
@@ -91,13 +93,48 @@ export default function DashboardView() {
                         p: 3,
                         overflow: 'hidden',
                         display: 'flex',
-                        flexDirection: 'column'
+                        flexDirection: 'column',
+                        // minHeight: 0 ,
+                        maxHeight: 'calc(90vh - 180px)'
                     }}>
-                        <Typography variant="h6" sx={{ mb: 3, fontWeight: 'bold', color: 'text.secondary' }}>
-                            {isCustomerView ? 'Customer Management' : 'User Management'}
-                        </Typography>
-                        <DataTable 
-                            data={isCustomerView ? customerList : userList} 
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4, flexShrink: 0 }}>
+                            <Typography variant="h6" sx={{ fontWeight: 'bold', color: 'text.secondary' }}>
+                                {isCustomerView ? 'Customer Management' : 'User Management'}
+                            </Typography>
+
+                            <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+                                <TextField
+                                    placeholder="Search..."
+                                    size="small"
+                                    sx={{
+                                        '& .MuiOutlinedInput-root': {
+                                            borderRadius: '12px',
+                                            bgcolor: '#fff'
+                                        },
+                                        width: '300px'
+                                    }}
+                                    InputProps={{
+                                        startAdornment: (
+                                            <InputAdornment position="start">
+                                                <Search sx={{ color: 'text.secondary', fontSize: '20px' }} />
+                                            </InputAdornment>
+                                        ),
+                                    }}
+                                />
+                                <Tooltip title="Filter">
+                                    <IconButton sx={{ bgcolor: '#fff', border: '1px solid #e0e0e0', borderRadius: '10px' }}>
+                                        <FilterList />
+                                    </IconButton>
+                                </Tooltip>
+                                <Tooltip title="Sort">
+                                    <IconButton sx={{ bgcolor: '#fff', border: '1px solid #e0e0e0', borderRadius: '10px' }}>
+                                        <Sort />
+                                    </IconButton>
+                                </Tooltip>
+                            </Box>
+                        </Box>
+                        <DataTable
+                            data={isCustomerView ? customerList : userList}
                             columns={isCustomerView ? customerCols : userCols}
                             entityType={activeEntityType}
                         />

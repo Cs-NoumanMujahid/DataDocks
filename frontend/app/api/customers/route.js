@@ -21,7 +21,8 @@ export async function GET() {
 export async function POST(req) {
     const customer = await req.json();
     const customers = getCustomers();
-    const newCustomer = { ...customer, id: customers.length + 1 };
+    const maxId = customers.length > 0 ? Math.max(...customers.map(c => c.id)) : 0;
+    const newCustomer = { ...customer, id: maxId + 1 };
     customers.push(newCustomer);
     saveCustomers(customers);
     return NextResponse.json(newCustomer, { status: 201 });

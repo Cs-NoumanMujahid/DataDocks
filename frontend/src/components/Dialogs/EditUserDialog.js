@@ -14,6 +14,7 @@ import {
     CircularProgress
 } from '@mui/material';
 import { useUser } from '@/context/UserContext';
+import { validateEmail } from '@/utils/validateEmail';
 import Lottie from 'lottie-react';
 import loadingAnimation from '../../../public/loading.json';
 
@@ -49,6 +50,12 @@ export default function EditUserDialog({ open, onClose }) {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
+
+        if (!validateEmail(formData.email)) {
+            setSnackbar({ open: true, message: 'Please enter a valid email address.', severity: 'error' });
+            setLoading(false);
+            return;
+        }
 
         // Simulation for loading feel
         setTimeout(async () => {

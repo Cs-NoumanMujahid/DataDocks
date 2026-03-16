@@ -26,7 +26,8 @@ export async function POST(req) {
         return NextResponse.json({ message: 'User already exists' }, { status: 400 });
     }
 
-    const newUser = { id: users.length + 1, username: name, email, password };
+    const maxId = users.length > 0 ? Math.max(...users.map(u => u.id)) : 0;
+    const newUser = { id: maxId + 1, username: name, email, password };
     users.push(newUser);
     saveUsers(users);
 

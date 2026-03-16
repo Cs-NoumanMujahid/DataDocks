@@ -8,6 +8,7 @@ import {
     IconButton, InputAdornment, Snackbar, Alert
 } from '@mui/material';
 import { Visibility, VisibilityOff, Google, Apple, Facebook } from '@mui/icons-material';
+import { validateEmail } from '@/utils/validateEmail';
 import Lottie from 'lottie-react';
 import yogaAnimation from '../../public/yoga-developer.json';
 import loadingAnimation from '../../public/loading.json';
@@ -44,6 +45,11 @@ export default function LoginView() {
                     setSnackbar({ open: true, message: res.message, severity: 'error' });
                 }
             } else {
+                if (!validateEmail(formData.email)) {
+                    setSnackbar({ open: true, message: 'Please enter a valid email address.', severity: 'error' });
+                    setLoading(false);
+                    return;
+                }
                 const res = await register(formData.username, formData.email, formData.password);
                 if (res.success) {
                     setSnackbar({ open: true, message: 'Registration successful! Please login.', severity: 'success' });
